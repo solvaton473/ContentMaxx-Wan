@@ -5,12 +5,19 @@ function notebook(job,source,dependencies){
  if(!packages.every(x=>/^[a-zA-Z0-9.,<>=_-]+$/.test(x)))throw Error('Unexpected dependency list')
  const install=packages.map(x=>'"'+x+'"').join(' ')
  return {nbformat:4,nbformat_minor:5,metadata:{accelerator:'GPU',kernelspec:{name:'python3',display_name:'Python 3',language:'python'}},cells:[
- cell('intro','# ContentMaxx · Wan 2.1\nChoose a free NVIDIA GPU runtime, then run all cells. A CUDA build of PyTorch must be installed. Model weights download from Hugging Face. Free GPU availability varies. The prompt is embedded as data below. Keep this notebook private if it contains sensitive material.',true),
+ cell('intro','# Solvaton Vision 1.0 · Wan 2.1\nChoose a free NVIDIA GPU runtime, then run all cells. A CUDA build of PyTorch must be installed. Model weights download from Hugging Face. Free GPU availability varies. The prompt is embedded as data below. Keep this notebook private if it contains sensitive material.',true),
  cell('requirements','import torch\nif not torch.cuda.is_available():\n    raise RuntimeError("Choose Runtime > Change runtime type > GPU. If no free GPU is available, try later.")\nprint(torch.cuda.get_device_name(0))\n%pip install -q '+install),
  cell('pipeline',source.split('# Desktop entry')[0]),
  cell('settings','import base64\njob = json.loads(base64.b64decode("'+payload+'"))\nprint(job)'),
- cell('render','generate(job, "ContentMaxx-Wan.mp4")'),
- cell('download','from IPython.display import Video, display\ndisplay(Video("ContentMaxx-Wan.mp4", embed=True, width=480))\ntry:\n    from google.colab import files\n    files.download("ContentMaxx-Wan.mp4")\nexcept ImportError:\n    print("Saved ContentMaxx-Wan.mp4 in the notebook folder.")')
+ ...(job.adapter?[cell('adapter',`from google.colab import files
+from safetensors.torch import load
+uploaded = files.upload()
+if len(uploaded)!=1: raise ValueError("Select one Vision 1.0 .safetensors file")
+name, raw = next(iter(uploaded.items()))
+if not name.endswith('.safetensors') or len(raw)>1000000: raise ValueError("Expected a Vision 1.0 adapter")
+adapter = load(raw)`)]:[]),
+ cell('render','generate(job, "Solvaton-Vision.mp4"'+(job.adapter?', adapter=adapter':'')+')'),
+ cell('download','from IPython.display import Video, display\ndisplay(Video("Solvaton-Vision.mp4", embed=True, width=480))\ntry:\n    from google.colab import files\n    files.download("Solvaton-Vision.mp4")\nexcept ImportError:\n    print("Saved Solvaton-Vision.mp4 in the notebook folder.")')
  ]}
 }
 if(typeof document!=='undefined'){
@@ -18,9 +25,14 @@ if(typeof document!=='undefined'){
  const desktop=embedded&&location.hostname==='127.0.0.1'&&location.search==='?desktop'
  if(embedded)document.body.classList.add('embed')
  const status=m=>q('status').textContent=m
- const job=()=>({prompt:q('prompt').value.trim(),negative:q('negative').value.trim(),ratio:q('ratio').value,steps:+q('steps').value,frames:+q('frames').value,seed:+q('seed').value})
+ const job=()=>({adapter:q('model').value==='custom',prompt:[q('prompt').value.trim(),q('look').value].filter(Boolean).join('. ').slice(0,1200),negative:q('negative').value.trim(),ratio:q('ratio').value,steps:+q('steps').value,frames:+q('frames').value,seed:+q('seed').value})
+ q('model').onchange=()=>{
+ const custom=q('model').value==='custom'
+ q('local').hidden=!desktop||custom
+ q('hint').hidden=!custom
+ }
  const example='Photorealistic tracking shot at sunrise on the coast of Grenada. A small wooden fishing boat drifts past the camera, warm light catches the ripples, palm trees move gently in the distance, natural colors, steady motion.'
- q('example').onclick=()=>{q('prompt').value=example;q('prompt').focus()}
+ q('example').onclick=()=>{q('prompt').value=example;q('seed').value=473;q('prompt').focus()}
  const refresh=()=>q('spec').textContent=({'16:9':'832 × 480','9:16':'480 × 832','1:1':'624 × 624','4:5':'560 × 704'})[job().ratio]+' · 16 fps'
  q('ratio').onchange=refresh;refresh()
  const read=async name=>{const r=await fetch(name);if(!r.ok)throw Error('Unable to load '+name);return r.text()}
@@ -28,11 +40,11 @@ if(typeof document!=='undefined'){
  e.preventDefault()
  try{
  const spec=job()
- if(!spec.prompt)throw Error('Enter your shot description.')
+ if(!q('prompt').value.trim())throw Error('Enter your shot description.')
  const [src,req]=await Promise.all([read('generate.py'),read('requirements.txt')])
  if(!src.includes('# Desktop entry'))throw Error('Unable to load the model runner.')
  const file=new Blob([JSON.stringify(notebook(spec,src,req),null,2)],{type:'application/x-ipynb+json'})
- const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='ContentMaxx-Wan.ipynb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Solvaton-Vision.ipynb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  status('Notebook ready. Upload it to a GPU runtime to render the shot.')
  }catch(err){status(err.message)}
  }
