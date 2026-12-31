@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ContentMaxx • Wan video studio</title><link rel="stylesheet" href="wan.css"></head>
+<body>
+<header><strong><svg width="36" height="28" viewBox="0 0 34 28" fill="#c0ff58"><path d="M1 3h9l9 11-9 11H1l9-11zm13 0h9l9 11-9 11h-9l9-11z"/></svg>ContentMaxx</strong><a href="https://github.com/solvaton473/ContentMaxx-Wan" target="_blank" rel="noopener">GitHub ↗</a></header>
+<main>
+<section><div class="eyebrow">WAN 2.1 &nbsp; / &nbsp; TEXT TO VIDEO</div>
+<h1>Direct your shot</h1>
+<p>Build a silent MP4 with an open-source model. No OpenAI or Runway credits.</p>
+<form id="settings">
+<div class="row"><label for="prompt">Describe one continuous shot</label><button type="button" id="example">Try an example</button></div>
+<textarea id="prompt" maxlength="1200" rows="5" required placeholder="A fishing boat crosses a sunlit bay. The camera glides just above the water…"></textarea>
+<div class="grid"><label>Frame<select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option></select></label>
+<label>Length<select id="frames"><option value="33">2 sec</option><option value="49" selected>3 sec</option><option value="81">5 sec</option></select></label>
+<label>Detail<select id="steps"><option value="20">Draft</option><option value="30" selected>Standard</option><option value="50">High</option></select></label></div>
+<details><summary>Advanced settings</summary><label>Seed<input id="seed" type="number" min="0" max="2147483647" value="42" required></label>
+<label>Exclude<textarea id="negative" rows="2" maxlength="500">animation, illustration, text, watermark, blur, distorted shapes, flicker, oversaturated colors</textarea></label></details>
+<button class="primary" type="submit">Download GPU notebook ↓</button>
+<button id="local" class="secondary" type="button" hidden>Generate on this computer</button>
+<div id="status" role="status"></div>
+</form></section>
+<aside>
+<div class="monitor"><svg id="art" viewBox="0 0 600 320" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#312049"/><stop offset=".58" stop-color="#ec8878"/><stop offset="1" stop-color="#70388a"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#d07d87"/><stop offset="1" stop-color="#23192e"/></linearGradient></defs>
+<rect width="600" height="320" fill="url(#sky)"/><circle cx="365" cy="156" r="64" fill="#ffe5ad"/>
+<path fill="#7e4769" d="M0 141L72 121L103 138L180 118L231 147L287 164L409 170L487 131L600 136V213H0Z"/>
+<path fill="#41294e" d="M0 174L149 139L185 153L224 148L302 190L383 192L497 149L543 155L600 127V226H0Z"/>
+<path fill="url(#sea)" d="M0 191H600V320H0Z"/>
+<path fill="#ffbd88" d="M304 192H422L354 197L411 199L326 202L392 205L336 207L380 213L314 215L399 218L356 221L403 226H331L382 232L305 235L366 230L323 227L351 222L311 218L359 214L325 212L358 205L331 201L366 198Z"/>
+<path fill="#20192f" d="M0 87L32 97L68 145L118 153L159 191L229 203L123 209L0 208ZM600 112L532 156L477 174L430 196L600 206Z"/>
+<path fill="#130f20" d="M0 203L125 236L187 270L273 305L340 320H0ZM600 197L553 212L506 240L440 251L343 320H600Z"/>
+</svg><span id="guide">Framing guide</span><span id="spec"></span><video id="preview" controls playsinline hidden></video></div>
+<h2>Render on a GPU</h2>
+<ol><li>Download the notebook. It contains your prompt and settings.</li>
+<li>Open <a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab ↗</a> and choose <b>File → Upload notebook</b>. Select a free GPU runtime and run all cells. Availability varies.</li>
+<li>Save the resulting MP4. Select it below to preview it or add it to your project.</li></ol>
+<label class="secondary" for="clip">Choose generated MP4</label><input id="clip" type="file" accept="video/mp4" hidden>
+<button type="button" id="use" class="primary" hidden>Add to storyboard</button>
+<a id="save" hidden download="ContentMaxx-Wan.mp4">Save MP4 ↓</a>
+<p class="fine">The builder runs in your browser. Uploading a notebook shares its contents with your notebook host. The first run downloads several GB of <a target="_blank" rel="noopener" href="https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers">Wan model weights</a>. Compute limits and costs depend on your runtime.</p>
+</aside></main><script src="wan.js"></script></body></html>
